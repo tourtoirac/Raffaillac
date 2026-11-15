@@ -46,6 +46,7 @@ import {
 } from "./warOfTheRingLobby";
 import { ALAMO, ALAMO_LABEL, ALAMO_TAB, alamoAvailable, alamoGames, renderAlamoTab, startAlamoLobby } from "./alamoLobby";
 import { ZARGOS, ZARGOS_LABEL, ZARGOS_TAB, renderZargosTab, startZargosLobby, zargosAvailable, zargosGames } from "./zargosLobby";
+import { STAR_FLEET, STAR_FLEET_LABEL, STAR_FLEET_TAB, renderStarFleetTab, starFleetAvailable, starFleetGames, startStarFleetLobby } from "./starFleetLobby";
 import { SHERLOCK, SHERLOCK_LABEL, SHERLOCK_TAB, renderSherlockTab, sherlockAvailable, sherlockGames, startSherlockLobby } from "./sherlockLobby";
 import { GAME_OPEN_ELSEWHERE_MESSAGE, isGameOpenElsewhere } from "./gameLock";
 import { gameEntryUrl } from "./navigation";
@@ -183,9 +184,9 @@ const TYPE_GROUPS: { label: string | null; types: GameType[] }[] = [
   { label: "Non arbitrés", types: ["Boardgame", "Wargame"] },
   { label: null, types: ["Prototype"] },
 ];
-const REFEREED_GAMES = [AIR_FORCE_TAB, ALAMO_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, SHERLOCK_TAB, SUPER_SLAPSHOT_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
+const REFEREED_GAMES = [AIR_FORCE_TAB, ALAMO_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
 // the family of each refereed game (Chabanas does not know them)
-const REFEREED_WARGAMES = [AIR_FORCE_TAB, ALAMO_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB];
+const REFEREED_WARGAMES = [AIR_FORCE_TAB, ALAMO_TAB, STAR_FLEET_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB];
 // the Hautefort module of each refereed game: it checks the key of a prototype
 const REFEREED_SERVICES: Record<string, URL> = {
   [AIR_FORCE_TAB]: AIR_FORCE_SERVICE,
@@ -193,6 +194,7 @@ const REFEREED_SERVICES: Record<string, URL> = {
   [JUDGE_DREDD_TAB]: JUDGE_DREDD,
   [MONSTER_DERBY_TAB]: MONSTER_DERBY,
   [SHERLOCK_TAB]: SHERLOCK,
+  [STAR_FLEET_TAB]: STAR_FLEET,
   [SUPER_SLAPSHOT_TAB]: SUPER_SLAPSHOT,
   [WAR_OF_THE_RING_TAB]: WAR_OF_THE_RING,
   [WATERLOO_TAB]: WATERLOO,
@@ -231,6 +233,7 @@ function offeredGameNames(): string[] {
   if (judgeDreddAvailable()) names.push(JUDGE_DREDD_TAB);
   if (monsterDerbyAvailable()) names.push(MONSTER_DERBY_TAB);
   if (sherlockAvailable()) names.push(SHERLOCK_TAB);
+  if (starFleetAvailable()) names.push(STAR_FLEET_TAB);
   if (superSlapshotAvailable()) names.push(SUPER_SLAPSHOT_TAB);
   if (warOfTheRingAvailable()) names.push(WAR_OF_THE_RING_TAB);
   if (waterlooAvailable()) names.push(WATERLOO_TAB);
@@ -275,6 +278,7 @@ function gameLabel(name: string): string {
   if (name === JUDGE_DREDD_TAB) return JUDGE_DREDD_LABEL;
   if (name === MONSTER_DERBY_TAB) return MONSTER_DERBY_LABEL;
   if (name === SHERLOCK_TAB) return SHERLOCK_LABEL;
+  if (name === STAR_FLEET_TAB) return STAR_FLEET_LABEL;
   if (name === SUPER_SLAPSHOT_TAB) return SUPER_SLAPSHOT_LABEL;
   if (name === WAR_OF_THE_RING_TAB) return WAR_OF_THE_RING_LABEL;
   if (name === WATERLOO_TAB) return WATERLOO_LABEL;
@@ -331,6 +335,7 @@ const REFEREED_LISTS: Record<string, () => readonly { code: string }[]> = {
   [JUDGE_DREDD_TAB]: judgeDreddGames,
   [MONSTER_DERBY_TAB]: monsterDerbyGames,
   [SHERLOCK_TAB]: sherlockGames,
+  [STAR_FLEET_TAB]: starFleetGames,
   [SUPER_SLAPSHOT_TAB]: superSlapshotGames,
   [WAR_OF_THE_RING_TAB]: warOfTheRingGames,
   [WATERLOO_TAB]: waterlooGames,
@@ -1023,6 +1028,7 @@ function renderAll(): void {
         : name === JUDGE_DREDD_TAB ? renderJudgeDreddTab
         : name === MONSTER_DERBY_TAB ? renderMonsterDerbyTab
         : name === SHERLOCK_TAB ? renderSherlockTab
+        : name === STAR_FLEET_TAB ? renderStarFleetTab
         : name === SUPER_SLAPSHOT_TAB ? renderSuperSlapshotTab
         : name === WAR_OF_THE_RING_TAB ? renderWarOfTheRingTab
         : name === WATERLOO_TAB ? renderWaterlooTab : renderZargosTab;
@@ -1241,6 +1247,7 @@ function main(): void {
   startJudgeDreddLobby(refereedChanged);
   startMonsterDerbyLobby(refereedChanged);
   startSherlockLobby(refereedChanged);
+  startStarFleetLobby(refereedChanged);
   startSuperSlapshotLobby(refereedChanged);
   startWarOfTheRingLobby(refereedChanged);
   startWaterlooLobby(refereedChanged);

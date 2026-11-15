@@ -35,6 +35,7 @@ import {
 } from "./warOfTheRingLobby";
 import { ALAMO_LABEL, ALAMO_TAB, alamoGames, alamoMatches, startAlamoLobby } from "./alamoLobby";
 import { ZARGOS_LABEL, ZARGOS_TAB, startZargosLobby, zargosGames, zargosMatches } from "./zargosLobby";
+import { STAR_FLEET_LABEL, STAR_FLEET_TAB, starFleetGames, starFleetMatches, startStarFleetLobby } from "./starFleetLobby";
 import { SHERLOCK_LABEL, SHERLOCK_TAB, sherlockGames, sherlockMatches, startSherlockLobby } from "./sherlockLobby";
 import { lobbyReturnUrl } from "./navigation";
 import { Pager, emptyListMessage, matchesSearch } from "./sessionList";
@@ -119,6 +120,16 @@ function rows(): Row[] {
     all.push({
       gameName: SUPER_SLAPSHOT_TAB,
       gameLabel: SUPER_SLAPSHOT_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
+  for (const game of starFleetGames()) {
+    if (!starFleetMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: STAR_FLEET_TAB,
+      gameLabel: STAR_FLEET_LABEL,
       code: game.code,
       players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
       started: game.status !== "waiting",
@@ -291,4 +302,5 @@ startWaterlooLobby(refereedChanged);
 startWarOfTheRingLobby(refereedChanged);
 startAlamoLobby(refereedChanged);
 startSherlockLobby(refereedChanged);
+startStarFleetLobby(refereedChanged);
 startZargosLobby(refereedChanged);
