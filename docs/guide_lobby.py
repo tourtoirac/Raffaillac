@@ -443,6 +443,9 @@ def build():
         "au moins un joueur est connecté, tous jeux confondus, avec le nombre de parties "
         "en cours du site et sa limite (20). Quand elle est atteinte, les boutons Create, "
         "Join et Spectateur sont grisés.",
+        "**Contacter l'administrateur** : le lien en haut de la page ouvre un formulaire "
+        "pour lui écrire, en français ou en anglais. Laissez votre email si vous souhaitez "
+        "une réponse.",
         "**Une seule partie par navigateur.** Si une table de jeu est déjà ouverte dans "
         "un autre onglet, le lobby refuse d'en ouvrir une seconde : fermez d'abord l'autre "
         "onglet. Pour jouer deux personnages, utilisez deux navigateurs différents.",

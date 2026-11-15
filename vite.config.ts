@@ -30,6 +30,8 @@ export default defineConfig({
     proxy: {
       // game resources (OBG/Games, outside this repository), mounted in the local Raffaillac container
       "/Games/": "http://localhost:12200",
+      // the contact form, a page of the local Chabanas
+      "/contact/": "http://localhost:12000",
       "/hautefort/": {
         target: "http://localhost:12210",
         ws: true,
