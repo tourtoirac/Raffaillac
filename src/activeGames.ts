@@ -26,6 +26,7 @@ import {
   superSlapshotMatches,
 } from "./superSlapshotLobby";
 import { WATERLOO_LABEL, WATERLOO_TAB, startWaterlooLobby, waterlooGames, waterlooMatches } from "./waterlooLobby";
+import { BLUE_AND_GRAY_LABEL, BLUE_AND_GRAY_TAB, blueAndGrayGames, blueAndGrayMatches, startBlueAndGrayLobby } from "./blueAndGrayLobby";
 import {
   WAR_OF_THE_RING_LABEL,
   WAR_OF_THE_RING_TAB,
@@ -34,6 +35,7 @@ import {
   warOfTheRingMatches,
 } from "./warOfTheRingLobby";
 import { ALAMO_LABEL, ALAMO_TAB, alamoGames, alamoMatches, startAlamoLobby } from "./alamoLobby";
+import { THE_CHALLENGE_LABEL, THE_CHALLENGE_TAB, theChallengeGames, theChallengeMatches, startTheChallengeLobby } from "./theChallengeLobby";
 import { ZARGOS_LABEL, ZARGOS_TAB, startZargosLobby, zargosGames, zargosMatches } from "./zargosLobby";
 import { STAR_FLEET_LABEL, STAR_FLEET_TAB, starFleetGames, starFleetMatches, startStarFleetLobby } from "./starFleetLobby";
 import { SHERLOCK_LABEL, SHERLOCK_TAB, sherlockGames, sherlockMatches, startSherlockLobby } from "./sherlockLobby";
@@ -145,6 +147,16 @@ function rows(): Row[] {
       started: game.status !== "waiting",
     });
   }
+  for (const game of blueAndGrayGames()) {
+    if (!blueAndGrayMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: BLUE_AND_GRAY_TAB,
+      gameLabel: BLUE_AND_GRAY_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
   for (const game of waterlooGames()) {
     if (!waterlooMatches(game, searchQuery)) continue;
     all.push({
@@ -170,6 +182,16 @@ function rows(): Row[] {
     all.push({
       gameName: SHERLOCK_TAB,
       gameLabel: SHERLOCK_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
+  for (const game of theChallengeGames()) {
+    if (!theChallengeMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: THE_CHALLENGE_TAB,
+      gameLabel: THE_CHALLENGE_LABEL,
       code: game.code,
       players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
       started: game.status !== "waiting",
@@ -299,8 +321,10 @@ startJudgeDreddLobby(refereedChanged);
 startMonsterDerbyLobby(refereedChanged);
 startSuperSlapshotLobby(refereedChanged);
 startWaterlooLobby(refereedChanged);
+startBlueAndGrayLobby(refereedChanged);
 startWarOfTheRingLobby(refereedChanged);
 startAlamoLobby(refereedChanged);
 startSherlockLobby(refereedChanged);
 startStarFleetLobby(refereedChanged);
+startTheChallengeLobby(refereedChanged);
 startZargosLobby(refereedChanged);

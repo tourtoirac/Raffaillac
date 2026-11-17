@@ -35,6 +35,7 @@ import {
   superSlapshotGames,
 } from "./superSlapshotLobby";
 import { WATERLOO, WATERLOO_LABEL, WATERLOO_TAB, renderWaterlooTab, startWaterlooLobby, waterlooAvailable, waterlooGames } from "./waterlooLobby";
+import { BLUE_AND_GRAY, BLUE_AND_GRAY_LABEL, BLUE_AND_GRAY_TAB, blueAndGrayAvailable, blueAndGrayGames, renderBlueAndGrayTab, startBlueAndGrayLobby } from "./blueAndGrayLobby";
 import {
   WAR_OF_THE_RING,
   WAR_OF_THE_RING_LABEL,
@@ -45,6 +46,7 @@ import {
   warOfTheRingGames,
 } from "./warOfTheRingLobby";
 import { ALAMO, ALAMO_LABEL, ALAMO_TAB, alamoAvailable, alamoGames, renderAlamoTab, startAlamoLobby } from "./alamoLobby";
+import { THE_CHALLENGE, THE_CHALLENGE_LABEL, THE_CHALLENGE_TAB, renderTheChallengeTab, theChallengeAvailable, theChallengeGames, startTheChallengeLobby } from "./theChallengeLobby";
 import { ZARGOS, ZARGOS_LABEL, ZARGOS_TAB, renderZargosTab, startZargosLobby, zargosAvailable, zargosGames } from "./zargosLobby";
 import { STAR_FLEET, STAR_FLEET_LABEL, STAR_FLEET_TAB, renderStarFleetTab, starFleetAvailable, starFleetGames, startStarFleetLobby } from "./starFleetLobby";
 import { SHERLOCK, SHERLOCK_LABEL, SHERLOCK_TAB, renderSherlockTab, sherlockAvailable, sherlockGames, startSherlockLobby } from "./sherlockLobby";
@@ -184,11 +186,12 @@ const TYPE_GROUPS: { label: string | null; types: GameType[] }[] = [
   { label: "Non arbitrés", types: ["Boardgame", "Wargame"] },
   { label: null, types: ["Prototype"] },
 ];
-const REFEREED_GAMES = [AIR_FORCE_TAB, ALAMO_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
+const REFEREED_GAMES = [THE_CHALLENGE_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
 // the family of each refereed game (Chabanas does not know them)
-const REFEREED_WARGAMES = [AIR_FORCE_TAB, ALAMO_TAB, STAR_FLEET_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB];
+const REFEREED_WARGAMES = [AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, STAR_FLEET_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB];
 // the Hautefort module of each refereed game: it checks the key of a prototype
 const REFEREED_SERVICES: Record<string, URL> = {
+  [THE_CHALLENGE_TAB]: THE_CHALLENGE,
   [AIR_FORCE_TAB]: AIR_FORCE_SERVICE,
   [ALAMO_TAB]: ALAMO,
   [JUDGE_DREDD_TAB]: JUDGE_DREDD,
@@ -198,6 +201,7 @@ const REFEREED_SERVICES: Record<string, URL> = {
   [SUPER_SLAPSHOT_TAB]: SUPER_SLAPSHOT,
   [WAR_OF_THE_RING_TAB]: WAR_OF_THE_RING,
   [WATERLOO_TAB]: WATERLOO,
+  [BLUE_AND_GRAY_TAB]: BLUE_AND_GRAY,
   [ZARGOS_TAB]: ZARGOS,
 };
 
@@ -237,6 +241,8 @@ function offeredGameNames(): string[] {
   if (superSlapshotAvailable()) names.push(SUPER_SLAPSHOT_TAB);
   if (warOfTheRingAvailable()) names.push(WAR_OF_THE_RING_TAB);
   if (waterlooAvailable()) names.push(WATERLOO_TAB);
+  if (blueAndGrayAvailable()) names.push(BLUE_AND_GRAY_TAB);
+  if (theChallengeAvailable()) names.push(THE_CHALLENGE_TAB);
   if (zargosAvailable()) names.push(ZARGOS_TAB);
   return names.sort((a, b) => a.localeCompare(b));
 }
@@ -277,11 +283,13 @@ function gameLabel(name: string): string {
   if (name === ALAMO_TAB) return ALAMO_LABEL;
   if (name === JUDGE_DREDD_TAB) return JUDGE_DREDD_LABEL;
   if (name === MONSTER_DERBY_TAB) return MONSTER_DERBY_LABEL;
+  if (name === THE_CHALLENGE_TAB) return THE_CHALLENGE_LABEL;
   if (name === SHERLOCK_TAB) return SHERLOCK_LABEL;
   if (name === STAR_FLEET_TAB) return STAR_FLEET_LABEL;
   if (name === SUPER_SLAPSHOT_TAB) return SUPER_SLAPSHOT_LABEL;
   if (name === WAR_OF_THE_RING_TAB) return WAR_OF_THE_RING_LABEL;
   if (name === WATERLOO_TAB) return WATERLOO_LABEL;
+  if (name === BLUE_AND_GRAY_TAB) return BLUE_AND_GRAY_LABEL;
   if (name === ZARGOS_TAB) return ZARGOS_LABEL;
   const game = gameInfo[name];
   return game?.thumbnail_display || game?.display_name || name.charAt(0).toUpperCase() + name.slice(1);
@@ -330,6 +338,7 @@ function visibleGameNames(): string[] {
 let followCode = highlightedCode !== null;
 
 const REFEREED_LISTS: Record<string, () => readonly { code: string }[]> = {
+  [THE_CHALLENGE_TAB]: theChallengeGames,
   [AIR_FORCE_TAB]: airForceGames,
   [ALAMO_TAB]: alamoGames,
   [JUDGE_DREDD_TAB]: judgeDreddGames,
@@ -339,6 +348,7 @@ const REFEREED_LISTS: Record<string, () => readonly { code: string }[]> = {
   [SUPER_SLAPSHOT_TAB]: superSlapshotGames,
   [WAR_OF_THE_RING_TAB]: warOfTheRingGames,
   [WATERLOO_TAB]: waterlooGames,
+  [BLUE_AND_GRAY_TAB]: blueAndGrayGames,
   [ZARGOS_TAB]: zargosGames,
 };
 
@@ -1025,8 +1035,10 @@ function renderAll(): void {
     if (REFEREED_GAMES.includes(name)) {
       const renderTab = name === AIR_FORCE_TAB ? renderAirForceTab
         : name === ALAMO_TAB ? renderAlamoTab
+        : name === BLUE_AND_GRAY_TAB ? renderBlueAndGrayTab
         : name === JUDGE_DREDD_TAB ? renderJudgeDreddTab
         : name === MONSTER_DERBY_TAB ? renderMonsterDerbyTab
+        : name === THE_CHALLENGE_TAB ? renderTheChallengeTab
         : name === SHERLOCK_TAB ? renderSherlockTab
         : name === STAR_FLEET_TAB ? renderStarFleetTab
         : name === SUPER_SLAPSHOT_TAB ? renderSuperSlapshotTab
@@ -1251,6 +1263,8 @@ function main(): void {
   startSuperSlapshotLobby(refereedChanged);
   startWarOfTheRingLobby(refereedChanged);
   startWaterlooLobby(refereedChanged);
+  startBlueAndGrayLobby(refereedChanged);
+  startTheChallengeLobby(refereedChanged);
   startZargosLobby(refereedChanged);
   loadBotGames(renderAll);
 }

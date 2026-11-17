@@ -777,3 +777,15 @@ Two quick presses on the rotation zones make the browser fire `dblclick`:
 `onDoubleClick` ignores it for `ROTATION_DOUBLE_CLICK_GUARD_MS` (1 s) after
 any press on a rotation zone (`lastRotationPressAt`), so a fast rotation never
 turns a two-sided token over.
+
+
+### Onglet The Challenge
+
+`src/theChallengeLobby.ts`: `the_challenge_refereed`, refereed Boardgame, module
+`hautefort/thechallenge/`, tokens in `thechallenge_seats`. Basic game only,
+2–4 players, five characters each; no creation options. Registered in `lobby.ts`
+(services, lists, labels, rendering, connection) and `activeGames.ts`. Advanced
+rules are deferred. Documents come from the module, as for Super Slapshot.
+The tab stays visible while the service is unreachable, with an unavailable
+message and creation disabled; an explicit administrator `active: false` still
+hides it. The catalog is fetched again on reconnection if startup failed.
