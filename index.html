@@ -421,6 +421,31 @@
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.25);
       min-width: 320px;
+      /* a long form scrolls inside the window: its buttons stay reachable */
+      max-height: 92vh;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    /* Star Fleet Battles creation form: two columns, one on narrow screens */
+    .modal-form.sfb-wide {
+      width: min(800px, 95vw);
+    }
+
+    .modal-form .sfb-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 24px;
+    }
+
+    .modal-form .sfb-columns > div {
+      min-width: 0;
+    }
+
+    @media (max-width: 640px) {
+      .modal-form .sfb-columns {
+        grid-template-columns: 1fr;
+      }
     }
 
     .modal-form .modal-close {

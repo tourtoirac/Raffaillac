@@ -65,6 +65,11 @@ interface Catalog {
   options: {
     map: { key: string; name: string }[];
     weapons_status: { key: number; name: string }[];
+    // speed of the drones (i2, FD10.33-FD10.35), absent from a catalog older than step 3.2
+    drone_speed?: { key: string; name: string; speed: number }[];
+    drone_speed_default?: string;
+    // lot 3.6 k3: standard cloak or hidden movement (G13.61), absent from a catalog older than step 3.6
+    cloak?: { key: string; name: string }[];
     sides: { min: number; max: number; max_per_side: number; max_players: number };
     points: { min: number; max: number; default: number };
     empires?: string[]; // nationalities of the catalog ships
@@ -222,6 +227,10 @@ function openCreateModal(): void {
   turnLimit.placeholder = "aucune";
   battle.append(label("Nombre de camps"), count, label("Noms et nationalités des camps"), names, label("Votre camp"), mine,
     label("Points par joueur (BPV, S2.1)"), points, label("Limite de tours (optionnel)"), turnLimit);
+  // lot 3.6 k3: the optional hidden movement of the cloaked ships, the server being the judge (free battles only)
+  const cloakRule = document.createElement("select");
+  for (const o of c.options.cloak ?? []) cloakRule.append(new Option(o.name, o.key));
+  if (c.options.cloak?.length) battle.append(label("Occultation"), cloakRule);
   renderSides();
   // training: the nationality of the single player
   const solo = document.createElement("div");
@@ -243,6 +252,8 @@ function openCreateModal(): void {
       selectField("map", "Bord de carte", c.options.map.map((o) => ({ value: o.key, label: o.name }))),
       selectField("weapons_status", "État d'armement au départ (S4.1)",
         [...c.options.weapons_status].reverse().map((o) => ({ value: String(o.key), label: `État ${o.name}` }))),
+      ...(c.options.drone_speed ? [selectField("drone_speed", "Vitesse des drones (FD10.3)",
+        c.options.drone_speed.map((o) => ({ value: o.key, label: `Drones ${o.name}` })), c.options.drone_speed_default)] : []),
       textField("access_key", "Clé d'accès au jeu (optionnel)", "Clé d'accès au jeu"),
     ],
     "Créer",
@@ -255,20 +266,34 @@ function openCreateModal(): void {
           access_key: v.access_key,
           map: v.map,
           weapons_status: Number(v.weapons_status),
+          ...(v.drone_speed ? { drone_speed: v.drone_speed } : {}),
           mode: v.mode,
           ...(free ? { sides: nameInputs.map((i) => i.value.trim()), camp: mine.value, points: Number(points.value) } : {}),
           ...(free && turnLimit.value ? { turn_limit: Number(turnLimit.value) } : {}),
+          ...(free && cloakRule.value === "hidden" ? { hidden_cloak: true } : {}),
           ...(empires.length ? { empires: free ? empireSelects.map((e) => e.value) : [soloEmpire.value] } : {}),
           allows_watchers: watchers?.checked ?? true,
         }),
       );
     },
     (form, fields) => {
-      // the sides right after the kind of game
-      const after = fields.get("mode")!.input;
-      after.after(battle);
-      battle.after(solo);
-      watchers = watchersCheckbox(form, "sfb-allow-watchers");
+      // two columns (user request 2026-11-17: the form was too long, its buttons out of sight): the general
+      // options on the left, the kind of game with its sides on the right
+      form.classList.add("sfb-wide");
+      const left = document.createElement("div");
+      const right = document.createElement("div");
+      const columns = document.createElement("div");
+      columns.className = "sfb-columns";
+      columns.append(left, right);
+      fields.get("nickname")!.input.previousElementSibling!.before(columns);
+      for (const [name, f] of fields) {
+        const target = name === "mode" ? right : left;
+        const fieldLabel = f.input.previousElementSibling;
+        if (fieldLabel) target.append(fieldLabel);
+        target.append(f.input);
+      }
+      right.append(battle, solo);
+      watchers = watchersCheckbox(left, "sfb-allow-watchers");
     },
   );
 }
