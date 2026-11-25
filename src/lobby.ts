@@ -36,6 +36,7 @@ import {
 } from "./superSlapshotLobby";
 import { WATERLOO, WATERLOO_LABEL, WATERLOO_TAB, renderWaterlooTab, startWaterlooLobby, waterlooAvailable, waterlooGames } from "./waterlooLobby";
 import { BLUE_AND_GRAY, BLUE_AND_GRAY_LABEL, BLUE_AND_GRAY_TAB, blueAndGrayAvailable, blueAndGrayGames, renderBlueAndGrayTab, startBlueAndGrayLobby } from "./blueAndGrayLobby";
+import { AGINCOURT, AGINCOURT_LABEL, AGINCOURT_TAB, agincourtAvailable, agincourtGames, renderAgincourtTab, startAgincourtLobby } from "./agincourtLobby";
 import {
   WAR_OF_THE_RING,
   WAR_OF_THE_RING_LABEL,
@@ -47,6 +48,8 @@ import {
 } from "./warOfTheRingLobby";
 import { ALAMO, ALAMO_LABEL, ALAMO_TAB, alamoAvailable, alamoGames, renderAlamoTab, startAlamoLobby } from "./alamoLobby";
 import { THE_CHALLENGE, THE_CHALLENGE_LABEL, THE_CHALLENGE_TAB, renderTheChallengeTab, theChallengeAvailable, theChallengeGames, startTheChallengeLobby } from "./theChallengeLobby";
+import { MTG, MTG_LABEL, MTG_TAB, mtgAvailable, mtgGames, renderMtgTab, startMtgLobby } from "./mtgLobby";
+import { VILLAGE, VILLAGE_LABEL, VILLAGE_TAB, renderVillageTab, startVillageLobby, villageAvailable, villageGames } from "./villageLobby";
 import { ZARGOS, ZARGOS_LABEL, ZARGOS_TAB, renderZargosTab, startZargosLobby, zargosAvailable, zargosGames } from "./zargosLobby";
 import { STAR_FLEET, STAR_FLEET_LABEL, STAR_FLEET_TAB, renderStarFleetTab, starFleetAvailable, starFleetGames, startStarFleetLobby } from "./starFleetLobby";
 import { SHERLOCK, SHERLOCK_LABEL, SHERLOCK_TAB, renderSherlockTab, sherlockAvailable, sherlockGames, startSherlockLobby } from "./sherlockLobby";
@@ -64,6 +67,7 @@ import {
   storePrototypeKey,
   unlockService,
 } from "./prototype";
+import { accessCode, forgetAccessCode, renderAccessCodeForm, serviceAuthorized, serviceRestricted } from "./privateAccess";
 import { storePlayerIdentity, storeSession } from "./session";
 import type {
   ActiveSession,
@@ -171,7 +175,13 @@ function selectedGameIndex(gameNames: string[]): number {
 // The games in prototyping are listed apart, under a tab of their own shown only
 // when there is one: a public version and a prototype of the same game live side
 // by side, each under its tab.
-const GAME_TYPES: GameType[] = ["RefereedBoardgame", "RefereedWargame", "Boardgame", "Wargame", "Prototype"];
+// The private refereed games (privateAccess.ts) are listed under "Privés" only: a tab
+// asking the authorization code while no game is opened, then a Boardgame and a
+// Wargame tab with the games the code opens, each keeping its family (arbitration
+// QVKSwpZheRzCoc1PBCPNS3, q10-q12).
+const GAME_TYPES: GameType[] = ["RefereedBoardgame", "RefereedWargame", "Boardgame", "Wargame", "Prototype",
+  "PrivateLocked", "PrivateBoardgame", "PrivateWargame"];
+const PRIVATE_TYPES: GameType[] = ["PrivateLocked", "PrivateBoardgame", "PrivateWargame"];
 const DEFAULT_GAME_TYPE: GameType = "Wargame";
 const TYPE_LABELS: Record<GameType, string> = {
   RefereedBoardgame: "Boardgame",
@@ -179,16 +189,20 @@ const TYPE_LABELS: Record<GameType, string> = {
   Boardgame: "Boardgame",
   Wargame: "Wargame",
   Prototype: "Prototypes",
+  PrivateLocked: "🔒 Code d'accès",
+  PrivateBoardgame: "Boardgame",
+  PrivateWargame: "Wargame",
 };
 // the type tabs grouped under a title: refereed games first, then the table games
 const TYPE_GROUPS: { label: string | null; types: GameType[] }[] = [
   { label: "Arbitrés", types: ["RefereedBoardgame", "RefereedWargame"] },
   { label: "Non arbitrés", types: ["Boardgame", "Wargame"] },
   { label: null, types: ["Prototype"] },
+  { label: "Privés", types: PRIVATE_TYPES },
 ];
-const REFEREED_GAMES = [THE_CHALLENGE_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
+const REFEREED_GAMES = [THE_CHALLENGE_TAB, AGINCOURT_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, MTG_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, VILLAGE_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
 // the family of each refereed game (Chabanas does not know them)
-const REFEREED_WARGAMES = [AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, STAR_FLEET_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB];
+const REFEREED_WARGAMES = [AGINCOURT_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, STAR_FLEET_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB];
 // the Hautefort module of each refereed game: it checks the key of a prototype
 const REFEREED_SERVICES: Record<string, URL> = {
   [THE_CHALLENGE_TAB]: THE_CHALLENGE,
@@ -202,6 +216,9 @@ const REFEREED_SERVICES: Record<string, URL> = {
   [WAR_OF_THE_RING_TAB]: WAR_OF_THE_RING,
   [WATERLOO_TAB]: WATERLOO,
   [BLUE_AND_GRAY_TAB]: BLUE_AND_GRAY,
+  [AGINCOURT_TAB]: AGINCOURT,
+  [VILLAGE_TAB]: VILLAGE,
+  [MTG_TAB]: MTG,
   [ZARGOS_TAB]: ZARGOS,
 };
 
@@ -222,7 +239,20 @@ function isPrototype(gameName: string): boolean {
   return gameInfo[gameName]?.private === true;
 }
 
+// a private refereed game, its code given or not
+function isPrivateGame(gameName: string): boolean {
+  const service = REFEREED_SERVICES[gameName];
+  return service !== undefined && serviceRestricted(service);
+}
+
+// a private refereed game the authorization code given opens (every one on the development machine)
+function privateOpened(gameName: string): boolean {
+  const service = REFEREED_SERVICES[gameName];
+  return service !== undefined && serviceAuthorized(service);
+}
+
 function gameTypeOf(gameName: string): GameType {
+  if (isPrivateGame(gameName)) return REFEREED_WARGAMES.includes(gameName) ? "PrivateWargame" : "PrivateBoardgame";
   if (isPrototype(gameName)) return "Prototype";
   if (REFEREED_GAMES.includes(gameName)) return REFEREED_WARGAMES.includes(gameName) ? "RefereedWargame" : "RefereedBoardgame";
   return readGameType(gameInfo[gameName]?.type) ?? DEFAULT_GAME_TYPE;
@@ -242,7 +272,10 @@ function offeredGameNames(): string[] {
   if (warOfTheRingAvailable()) names.push(WAR_OF_THE_RING_TAB);
   if (waterlooAvailable()) names.push(WATERLOO_TAB);
   if (blueAndGrayAvailable()) names.push(BLUE_AND_GRAY_TAB);
+  if (agincourtAvailable()) names.push(AGINCOURT_TAB);
   if (theChallengeAvailable()) names.push(THE_CHALLENGE_TAB);
+  if (villageAvailable()) names.push(VILLAGE_TAB);
+  if (mtgAvailable()) names.push(MTG_TAB);
   if (zargosAvailable()) names.push(ZARGOS_TAB);
   return names.sort((a, b) => a.localeCompare(b));
 }
@@ -262,7 +295,8 @@ function tabLabel(name: string): string {
 // catalog): an icon on their tab; read from the service, so a game gaining bots gets it
 const BOT_MARK = " 🤖";
 const BOT_TITLE = "On peut y jouer contre l'ordinateur";
-const botGames = new Set<string>();
+// These bundled modules support bots even before their catalog requests finish.
+const botGames = new Set<string>([SHERLOCK_TAB, THE_CHALLENGE_TAB, VILLAGE_TAB]);
 
 function loadBotGames(onChange: () => void): void {
   for (const [tab, service] of Object.entries(REFEREED_SERVICES)) {
@@ -290,6 +324,9 @@ function gameLabel(name: string): string {
   if (name === WAR_OF_THE_RING_TAB) return WAR_OF_THE_RING_LABEL;
   if (name === WATERLOO_TAB) return WATERLOO_LABEL;
   if (name === BLUE_AND_GRAY_TAB) return BLUE_AND_GRAY_LABEL;
+  if (name === AGINCOURT_TAB) return AGINCOURT_LABEL;
+  if (name === VILLAGE_TAB) return VILLAGE_LABEL;
+  if (name === MTG_TAB) return MTG_LABEL;
   if (name === ZARGOS_TAB) return ZARGOS_LABEL;
   const game = gameInfo[name];
   return game?.thumbnail_display || game?.display_name || name.charAt(0).toUpperCase() + name.slice(1);
@@ -298,15 +335,35 @@ function gameLabel(name: string): string {
 // The type tab shown: the one the player chose, else the one of the game the
 // page was opened on (?game=), else the first type that has a game.
 // the type tabs shown: the Prototypes tab only when a prototype is offered
+// the private tabs: the code tab while no private game is opened, then the families of the opened ones
 function shownGameTypes(): GameType[] {
   const offered = offeredGameNames();
-  return GAME_TYPES.filter((type) => type !== "Prototype" || offered.some(isPrototype));
+  const opened = offered.filter(privateOpened);
+  return GAME_TYPES.filter((type) => {
+    if (type === "Prototype") return offered.some(isPrototype);
+    if (type === "PrivateLocked") return offered.some(isPrivateGame) && opened.length === 0;
+    if (type === "PrivateBoardgame" || type === "PrivateWargame") return opened.some((n) => gameTypeOf(n) === type);
+    return true;
+  });
+}
+
+// a game code in the address (?code=) matching no listed game while private games stay closed:
+// it may be one of theirs, the code tab opens to ask the authorization code
+function codeMayBePrivate(): boolean {
+  if (!followCode || highlightedCode === null || codeGameName()) return false;
+  return shownGameTypes().includes("PrivateLocked");
 }
 
 function activeGameType(): GameType {
   const codeGame = codeGameName();
   if (codeGame) return gameTypeOf(codeGame);
+  if (codeMayBePrivate()) return "PrivateLocked";
   if (selectedType && shownGameTypes().includes(selectedType)) return selectedType;
+  // the code tab once its code opened games: their first private tab
+  if (selectedType && PRIVATE_TYPES.includes(selectedType)) {
+    const privateShown = shownGameTypes().find((type) => PRIVATE_TYPES.includes(type));
+    if (privateShown) return privateShown;
+  }
   const offered = offeredGameNames();
   const wanted = selectedGame?.toLowerCase();
   const opened = offered.find((name) => name.toLowerCase() === wanted);
@@ -327,9 +384,10 @@ function selectGameType(type: GameType): void {
 // type tab shown, one tab per game.
 function visibleGameNames(): string[] {
   const type = activeGameType();
-  const names = offeredGameNames().filter((name) => gameTypeOf(name) === type);
+  const names = offeredGameNames().filter((name) => gameTypeOf(name) === type
+    && (!PRIVATE_TYPES.includes(type) || privateOpened(name)));
   // the refereed games have internal names (waterloo_refereed...): sorted by the name shown
-  if (type === "RefereedBoardgame" || type === "RefereedWargame") names.sort((a, b) => gameLabel(a).localeCompare(gameLabel(b), "fr", { sensitivity: "base" }));
+  if (type === "RefereedBoardgame" || type === "RefereedWargame" || type === "PrivateBoardgame" || type === "PrivateWargame") names.sort((a, b) => gameLabel(a).localeCompare(gameLabel(b), "fr", { sensitivity: "base" }));
   return names;
 }
 
@@ -349,6 +407,9 @@ const REFEREED_LISTS: Record<string, () => readonly { code: string }[]> = {
   [WAR_OF_THE_RING_TAB]: warOfTheRingGames,
   [WATERLOO_TAB]: waterlooGames,
   [BLUE_AND_GRAY_TAB]: blueAndGrayGames,
+  [AGINCOURT_TAB]: agincourtGames,
+  [VILLAGE_TAB]: villageGames,
+  [MTG_TAB]: mtgGames,
   [ZARGOS_TAB]: zargosGames,
 };
 
@@ -987,6 +1048,33 @@ function renderAll(): void {
   tablesContainer.innerHTML = "";
 
   const gameNames = visibleGameNames();
+  const type = activeGameType();
+
+  // the private games: the code first, nothing of them shown before (q11)
+  if (type === "PrivateLocked") {
+    const message = codeMayBePrivate()
+      ? `La partie ${highlightedCode} n'est pas dans les jeux publics : si c'est une partie privée, saisissez votre code d'autorisation.`
+      : accessCode()
+        ? "Ce code d'autorisation n'ouvre aucun jeu pour le moment. Saisissez-en un autre si on vous en a donné un."
+        : "Ces jeux sont réservés : saisissez le code d'autorisation qui vous a été donné.";
+    renderAccessCodeForm(tablesContainer, message, renderAll);
+    return;
+  }
+  if ((type === "PrivateBoardgame" || type === "PrivateWargame") && accessCode()) {
+    const line = document.createElement("p");
+    line.className = "private-code-line";
+    line.textContent = "Jeux ouverts par votre code d'autorisation. ";
+    const change = document.createElement("button");
+    change.type = "button";
+    change.className = "link-button";
+    change.textContent = "Changer de code";
+    change.onclick = () => {
+      forgetAccessCode();
+      selectGameType("PrivateLocked");
+    };
+    line.appendChild(change);
+    tablesContainer.appendChild(line);
+  }
 
   if (gameNames.length === 0) {
     const emptyMsg = document.createElement("p");
@@ -1033,7 +1121,8 @@ function renderAll(): void {
 
     // the refereed games are played in their own service, not on the OBG table
     if (REFEREED_GAMES.includes(name)) {
-      const renderTab = name === AIR_FORCE_TAB ? renderAirForceTab
+      const renderTab = name === AGINCOURT_TAB ? renderAgincourtTab
+        : name === AIR_FORCE_TAB ? renderAirForceTab
         : name === ALAMO_TAB ? renderAlamoTab
         : name === BLUE_AND_GRAY_TAB ? renderBlueAndGrayTab
         : name === JUDGE_DREDD_TAB ? renderJudgeDreddTab
@@ -1042,6 +1131,8 @@ function renderAll(): void {
         : name === SHERLOCK_TAB ? renderSherlockTab
         : name === STAR_FLEET_TAB ? renderStarFleetTab
         : name === SUPER_SLAPSHOT_TAB ? renderSuperSlapshotTab
+        : name === VILLAGE_TAB ? renderVillageTab
+        : name === MTG_TAB ? renderMtgTab
         : name === WAR_OF_THE_RING_TAB ? renderWarOfTheRingTab
         : name === WATERLOO_TAB ? renderWaterlooTab : renderZargosTab;
       // its documents, set by the administration of OBG, as those of a Chabanas game
@@ -1215,7 +1306,8 @@ function switchTab(btn: HTMLButtonElement, index: number, gameName: string): voi
   tablesContainer.querySelectorAll(".table-container").forEach((c) => {
     c.classList.remove("active");
   });
-  (tablesContainer.children[index] as HTMLDivElement).classList.add("active");
+  // by its id, not its position: the private tabs put the "Changer de code" line before the tables
+  tablesContainer.querySelector(`#table-${index}`)?.classList.add("active");
 
   selectGame(gameName);
 }
@@ -1264,7 +1356,10 @@ function main(): void {
   startWarOfTheRingLobby(refereedChanged);
   startWaterlooLobby(refereedChanged);
   startBlueAndGrayLobby(refereedChanged);
+  startAgincourtLobby(refereedChanged);
   startTheChallengeLobby(refereedChanged);
+  startVillageLobby(refereedChanged);
+  startMtgLobby(refereedChanged);
   startZargosLobby(refereedChanged);
   loadBotGames(renderAll);
 }

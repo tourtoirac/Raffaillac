@@ -27,6 +27,7 @@ import {
 } from "./superSlapshotLobby";
 import { WATERLOO_LABEL, WATERLOO_TAB, startWaterlooLobby, waterlooGames, waterlooMatches } from "./waterlooLobby";
 import { BLUE_AND_GRAY_LABEL, BLUE_AND_GRAY_TAB, blueAndGrayGames, blueAndGrayMatches, startBlueAndGrayLobby } from "./blueAndGrayLobby";
+import { AGINCOURT_LABEL, AGINCOURT_TAB, agincourtGames, agincourtMatches, startAgincourtLobby } from "./agincourtLobby";
 import {
   WAR_OF_THE_RING_LABEL,
   WAR_OF_THE_RING_TAB,
@@ -36,6 +37,8 @@ import {
 } from "./warOfTheRingLobby";
 import { ALAMO_LABEL, ALAMO_TAB, alamoGames, alamoMatches, startAlamoLobby } from "./alamoLobby";
 import { THE_CHALLENGE_LABEL, THE_CHALLENGE_TAB, theChallengeGames, theChallengeMatches, startTheChallengeLobby } from "./theChallengeLobby";
+import { MTG_LABEL, MTG_TAB, mtgGames, mtgMatches, startMtgLobby } from "./mtgLobby";
+import { VILLAGE_LABEL, VILLAGE_TAB, startVillageLobby, villageGames, villageMatches } from "./villageLobby";
 import { ZARGOS_LABEL, ZARGOS_TAB, startZargosLobby, zargosGames, zargosMatches } from "./zargosLobby";
 import { STAR_FLEET_LABEL, STAR_FLEET_TAB, starFleetGames, starFleetMatches, startStarFleetLobby } from "./starFleetLobby";
 import { SHERLOCK_LABEL, SHERLOCK_TAB, sherlockGames, sherlockMatches, startSherlockLobby } from "./sherlockLobby";
@@ -147,6 +150,16 @@ function rows(): Row[] {
       started: game.status !== "waiting",
     });
   }
+  for (const game of agincourtGames()) {
+    if (!agincourtMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: AGINCOURT_TAB,
+      gameLabel: AGINCOURT_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
   for (const game of blueAndGrayGames()) {
     if (!blueAndGrayMatches(game, searchQuery)) continue;
     all.push({
@@ -192,6 +205,26 @@ function rows(): Row[] {
     all.push({
       gameName: THE_CHALLENGE_TAB,
       gameLabel: THE_CHALLENGE_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
+  for (const game of villageGames()) {
+    if (!villageMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: VILLAGE_TAB,
+      gameLabel: VILLAGE_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
+  for (const game of mtgGames()) {
+    if (!mtgMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: MTG_TAB,
+      gameLabel: MTG_LABEL,
       code: game.code,
       players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
       started: game.status !== "waiting",
@@ -322,9 +355,12 @@ startMonsterDerbyLobby(refereedChanged);
 startSuperSlapshotLobby(refereedChanged);
 startWaterlooLobby(refereedChanged);
 startBlueAndGrayLobby(refereedChanged);
+startAgincourtLobby(refereedChanged);
 startWarOfTheRingLobby(refereedChanged);
 startAlamoLobby(refereedChanged);
 startSherlockLobby(refereedChanged);
 startStarFleetLobby(refereedChanged);
 startTheChallengeLobby(refereedChanged);
+startVillageLobby(refereedChanged);
+startMtgLobby(refereedChanged);
 startZargosLobby(refereedChanged);

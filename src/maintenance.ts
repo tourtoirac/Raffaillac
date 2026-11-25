@@ -32,6 +32,8 @@ let notice: HTMLElement | null = null;
 let screen: HTMLElement | null = null;
 let ticker: number | null = null;
 let warned = false;
+// the warning popup of the last minute, closed by itself when the maintenance starts (user, 24/11/2026)
+let warning: HTMLElement | null = null;
 
 export function setMaintenanceContext(value: MaintenanceContext): void {
   context = value;
@@ -78,8 +80,15 @@ function read(data: object): MaintenanceState {
 function apply(next: MaintenanceState): void {
   const before = state;
   state = next;
+  // the buttons to create or join a game are hidden from the announcement to the end (user, 24/11/2026)
+  installStyles();
+  document.body.classList.toggle("obg-maintenance-on", next.phase !== "none");
   // a new announcement (another time) warns again
   if (next.phase !== "announced" || before?.starts_at !== next.starts_at) warned = false;
+  if (next.phase !== "announced") {
+    warning?.remove();
+    warning = null;
+  }
   if (next.phase === "announced") {
     hideScreen();
     showNotice();
@@ -223,10 +232,15 @@ function popup(message: string): void {
   const ok = document.createElement("button");
   ok.type = "button";
   ok.textContent = "OK";
-  ok.addEventListener("click", () => overlay.remove());
+  ok.addEventListener("click", () => {
+    overlay.remove();
+    if (warning === overlay) warning = null;
+  });
   box.append(text, ok);
   overlay.append(box);
   document.body.append(overlay);
+  warning?.remove();
+  warning = overlay;
 }
 
 function installStyles(): void {
@@ -234,6 +248,8 @@ function installStyles(): void {
   const style = document.createElement("style");
   style.id = "obg-maintenance-styles";
   style.textContent = `
+    body.obg-maintenance-on .create-game-btn, body.obg-maintenance-on .create-dropdown,
+    body.obg-maintenance-on .join-session-btn, body.obg-maintenance-on .watch-session-btn { display: none !important; }
     .obg-maintenance-notice {
       position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 9000;
       max-width: min(680px, calc(100vw - 16px)); padding: 8px 14px; border-radius: 6px;

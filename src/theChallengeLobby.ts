@@ -18,6 +18,7 @@ import {
   watchersCheckbox,
 } from "./serviceModal";
 import { setServicePrivate } from "./prototype";
+import { lobbySocketUrl, reconnectDelay, setServiceAccess, trackLobbySocket } from "./privateAccess";
 import { setServiceDocuments } from "./serviceDocuments";
 import type { SessionDocument } from "./types";
 import { emptyListMessage, highlightedFirst, isHighlighted, matchesSearch } from "./sessionList";
@@ -98,17 +99,19 @@ export function startTheChallengeLobby(onChange: () => void): void {
   loadCatalog();
   let delay = 2000;
   const open = (): void => {
-    const url = new URL("ws/lobby", THE_CHALLENGE);
-    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(url);
+    // the authorization code given (private games) travels with the socket
+    const ws = new WebSocket(lobbySocketUrl(THE_CHALLENGE));
+    trackLobbySocket(ws);
     ws.onmessage = (e) => {
-      const data = JSON.parse(e.data as string) as { event: string; games?: TheChallengeGame[]; active?: boolean; private?: boolean; documents?: SessionDocument[] };
+      const data = JSON.parse(e.data as string) as { event: string; games?: TheChallengeGame[]; active?: boolean; private?: boolean; restricted?: boolean; authorized?: boolean; documents?: SessionDocument[] };
       if (data.event !== "games") return;
       games = data.games ?? [];
       // absent from an older Hautefort: the module is on
       active = data.active !== false;
       // in prototyping: the lobby locks the tab until its key is given
       setServicePrivate(THE_CHALLENGE, data.private === true);
+      // private to the authorization codes: listed under the "Privés" tabs
+      setServiceAccess(THE_CHALLENGE, data);
       // its rules and charts, shown above its games
       setServiceDocuments(THE_CHALLENGE, data.documents);
       connected = true;
@@ -124,7 +127,7 @@ export function startTheChallengeLobby(onChange: () => void): void {
         games = [];
         rerender();
       }
-      window.setTimeout(open, delay);
+      window.setTimeout(open, reconnectDelay(ws, delay));
       delay = Math.min(delay * 2, 30000);
     };
   };

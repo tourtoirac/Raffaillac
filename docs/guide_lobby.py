@@ -305,9 +305,11 @@ def build():
         "La liste, la création d'une partie, « Join », « Spectateur » et la reprise d'une "
         "place s'y utilisent comme pour les autres jeux. Le formulaire de création demande "
         "en plus ce que le jeu exige : un camp, une couleur, un scénario, des options…",
-        "Un jeu marqué 🤖 se joue aussi **contre l'ordinateur** : selon le jeu, on le choisit "
-        "comme adversaire dans le formulaire de création, ou l'on ajoute des joueurs "
-        "ordinateur sur la page de jeu avant de lancer la partie.",
+        "Un jeu marqué 🤖 se joue aussi **contre l'ordinateur** (Napoleon at Waterloo, "
+        "Monster Derby, Super Slapshot, Sherlock Holmes, The Challenge) : selon le jeu, on le "
+        "choisit comme adversaire dans le formulaire de création, ou l'on ajoute des joueurs "
+        "ordinateur, avec leur niveau (Facile, Normal, Difficile), sur la page de jeu avant de "
+        "lancer la partie. Seul, on peut ainsi jouer une partie complète.",
         "Une partie à plus de deux joueurs (Judge Dredd, Monster Derby…) commence quand son "
         "créateur la lance, sur la page de jeu ; une partie à deux commence dès que le "
         "second joueur prend la place libre.",

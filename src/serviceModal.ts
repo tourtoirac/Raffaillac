@@ -6,6 +6,7 @@
 // access key for the game.
 
 import { forgetPrototypeKey, prototypeHeaders } from "./prototype";
+import { accessHeaders, forgetAccessCode } from "./privateAccess";
 
 /** a service published next to the lobby, whatever the public path (/ locally, /obg/ in production) */
 export function serviceUrl(path: string): URL {
@@ -23,13 +24,16 @@ export interface SeatGrant {
 export async function postJson(base: URL, path: string, body: unknown): Promise<SeatGrant> {
   const response = await fetch(new URL(path, base), {
     method: "POST",
-    // a game in prototyping: the key given in the lobby, checked again by the service
-    headers: { "Content-Type": "application/json", ...prototypeHeaders(base) },
+    // a game in prototyping: the key given in the lobby, checked again by the service;
+    // a private game: the authorization code given in the "Privés" tab, checked the same way
+    headers: { "Content-Type": "application/json", ...prototypeHeaders(base), ...accessHeaders() },
     body: JSON.stringify(body),
   });
   const data = (await response.json()) as SeatGrant & { error?: { code?: string; message: string } };
   // the key kept no longer opens the game: its tab locks again
   if (data.error?.code === "prototype_key_incorrect") forgetPrototypeKey(base.href);
+  // the authorization code no longer opens the game (destroyed, or the game taken from it): asked again
+  if (data.error?.code === "access_code_incorrect") forgetAccessCode();
   if (!response.ok) throw new Error(data.error?.message ?? `Erreur ${response.status}`);
   return data;
 }

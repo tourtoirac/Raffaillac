@@ -196,6 +196,7 @@ un fichier envoyé par un développeur ne s'exécute jamais comme une page du si
 module arbitré (`REFEREED_SERVICES`) ; ceux dont le catalogue a des `bot_levels` (Monster
 Derby, Napoleon at Waterloo) prennent l'icône 🤖 sur leur onglet et le titre « On peut y jouer
 contre l'ordinateur ». Rien à déclarer : un module qui gagne des bots gagne l'icône.
+Sherlock Holmes et The Challenge sont aussi marqués dès le premier rendu, sans attendre la réponse de leur catalogue.
 
 ### Onglet Monster Derby
 
@@ -222,6 +223,13 @@ parmi les « Arbitrés », module `hautefort/zargos/` (créé le 26/10/2026). Pa
 la création ; 2 à 6 joueurs, couleur donnée par le module. La version table du jeu
 (`Zargos` dans Chabanas) a été supprimée le 27/10/2026. Branché dans `lobby.ts` (`REFEREED_GAMES`)
 et `activeGames.ts`.
+
+### Onglet The Village
+
+`src/villageLobby.ts` (modèle de `zargosLobby.ts`) : onglet `village_refereed` parmi les « Arbitrés »
+(Boardgame), module `hautefort/village/` (créé le 20/11/2026). Couleur choisie à la création et à l'arrivée
+parmi les libres ; 2 à 4 joueurs ; le créateur lance la partie sur la page de jeu. Pas de version table.
+Branché dans `lobby.ts` (`REFEREED_GAMES`) et `activeGames.ts`.
 
 ### Onglet Sherlock Holmes
 

@@ -604,7 +604,9 @@ export interface GameVariantInfo {
  * applied by a service of their own (Hautefort), never set by Chabanas.
  */
 // "Prototype": a game in prototyping, whatever its type, listed apart from the others
-export type GameType = "RefereedBoardgame" | "RefereedWargame" | "Boardgame" | "Wargame" | "Prototype";
+export type GameType = "RefereedBoardgame" | "RefereedWargame" | "Boardgame" | "Wargame" | "Prototype"
+  // private refereed games (privateAccess.ts): the tab asking the code, then the games it opens
+  | "PrivateLocked" | "PrivateBoardgame" | "PrivateWargame";
 
 export interface GameInfo {
   name: string;
