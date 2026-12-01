@@ -231,6 +231,16 @@ et `activeGames.ts`.
 parmi les libres ; 2 à 4 joueurs ; le créateur lance la partie sur la page de jeu. Pas de version table.
 Branché dans `lobby.ts` (`REFEREED_GAMES`) et `activeGames.ts`.
 
+### Onglet Earth
+
+`src/earthLobby.ts` : onglet `earth_refereed`, module `hautefort/earth/`, Boardgame privé
+(migration Hautefort `0038`). Modes Standard et Découverte, couleur choisie dans le lobby ;
+2 à 5 sièges, bots simples ajoutés par le créateur sur la page de jeu. Branché dans
+`lobby.ts` (services, listes, rendu, connexion, icônes bot et tactile) et `activeGames.ts`.
+Le catalogue est redemandé après reconnexion si le chargement initial a échoué.
+En production, l’onglet apparaît sous « Privés → Boardgame » avec une autorisation Earth ;
+en développement, les autorisations locales ouvrent les modules privés.
+
 ### Onglet Sherlock Holmes
 
 `src/sherlockLobby.ts` (modèle de `zargosLobby.ts`) : onglet `sherlock_refereed` parmi les

@@ -559,6 +559,29 @@
       margin-bottom: 10px;
       display: none;
     }
+
+    /* phone (user 29/11/2026): one column, the links under the title, the type tabs wrap, the games as a row of
+       chips above their sessions, a wide table scrolls inside its box, the windows fit the screen */
+    @media (max-width: 700px) {
+      body { margin: 12px; }
+      h1 { margin: 0 0 6px; font-size: 1.6em; }
+      #top-links { position: static; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; }
+      .type-tabs { flex-wrap: wrap; gap: 10px 12px; border-bottom: none; }
+      .type-group { flex: 1 1 140px; }
+      .type-group-tabs { border-bottom: 2px solid #007bff; }
+      .type-tab { flex: 1; padding: 8px 6px; font-size: 14px; text-align: center; }
+      #session-search { width: 100%; }
+      #status { overflow-wrap: anywhere; }
+      .documents-select { width: 100%; }
+      #layout { flex-direction: column; align-items: stretch; gap: 12px; }
+      .tabs { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+      .tab-button { flex: 1 1 auto; padding: 8px 12px; text-align: center; }
+      #tables-container { min-width: 0; }
+      .table-container { padding: 12px; overflow-x: auto; }
+      th, td { padding: 8px 6px; font-size: 14px; }
+      .modal-form { min-width: 0; width: calc(100vw - 24px); padding: 18px 14px; }
+      .modal-form input, .modal-form select { font-size: 16px; }
+    }
   </style>
 </head>
 <body>

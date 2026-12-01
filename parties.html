@@ -122,6 +122,16 @@
       cursor: default;
       opacity: 0.5;
     }
+
+    /* phone (user 29/11/2026): the back link under the title, the table scrolls inside its box if still too wide */
+    @media (max-width: 700px) {
+      body { margin: 12px; }
+      h1 { margin: 0 0 6px; font-size: 1.6em; }
+      #back-link { position: static; display: inline-block; margin-bottom: 10px; }
+      #session-search { width: 100%; }
+      #games-list { padding: 8px; overflow-x: auto; }
+      th, td { padding: 6px; font-size: 14px; }
+    }
   </style>
 </head>
 <body>

@@ -50,6 +50,9 @@ import { ALAMO, ALAMO_LABEL, ALAMO_TAB, alamoAvailable, alamoGames, renderAlamoT
 import { THE_CHALLENGE, THE_CHALLENGE_LABEL, THE_CHALLENGE_TAB, renderTheChallengeTab, theChallengeAvailable, theChallengeGames, startTheChallengeLobby } from "./theChallengeLobby";
 import { MTG, MTG_LABEL, MTG_TAB, mtgAvailable, mtgGames, renderMtgTab, startMtgLobby } from "./mtgLobby";
 import { VILLAGE, VILLAGE_LABEL, VILLAGE_TAB, renderVillageTab, startVillageLobby, villageAvailable, villageGames } from "./villageLobby";
+import { CAYLUS, CAYLUS_LABEL, CAYLUS_TAB, caylusAvailable, caylusGames, renderCaylusTab, startCaylusLobby } from "./caylusLobby";
+import { EARTH, EARTH_LABEL, EARTH_TAB, earthAvailable, earthGames, renderEarthTab, startEarthLobby } from "./earthLobby";
+import { CAYLUSMC, CAYLUSMC_LABEL, CAYLUSMC_TAB, caylusMcAvailable, caylusMcGames, renderCaylusMcTab, startCaylusMcLobby } from "./caylusmcLobby";
 import { ZARGOS, ZARGOS_LABEL, ZARGOS_TAB, renderZargosTab, startZargosLobby, zargosAvailable, zargosGames } from "./zargosLobby";
 import { STAR_FLEET, STAR_FLEET_LABEL, STAR_FLEET_TAB, renderStarFleetTab, starFleetAvailable, starFleetGames, startStarFleetLobby } from "./starFleetLobby";
 import { SHERLOCK, SHERLOCK_LABEL, SHERLOCK_TAB, renderSherlockTab, sherlockAvailable, sherlockGames, startSherlockLobby } from "./sherlockLobby";
@@ -200,7 +203,7 @@ const TYPE_GROUPS: { label: string | null; types: GameType[] }[] = [
   { label: null, types: ["Prototype"] },
   { label: "Privés", types: PRIVATE_TYPES },
 ];
-const REFEREED_GAMES = [THE_CHALLENGE_TAB, AGINCOURT_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, MTG_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, VILLAGE_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
+const REFEREED_GAMES = [THE_CHALLENGE_TAB, AGINCOURT_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, CAYLUS_TAB, CAYLUSMC_TAB, EARTH_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, MTG_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, VILLAGE_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
 // the family of each refereed game (Chabanas does not know them)
 const REFEREED_WARGAMES = [AGINCOURT_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, STAR_FLEET_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB];
 // the Hautefort module of each refereed game: it checks the key of a prototype
@@ -218,6 +221,9 @@ const REFEREED_SERVICES: Record<string, URL> = {
   [BLUE_AND_GRAY_TAB]: BLUE_AND_GRAY,
   [AGINCOURT_TAB]: AGINCOURT,
   [VILLAGE_TAB]: VILLAGE,
+  [CAYLUS_TAB]: CAYLUS,
+  [CAYLUSMC_TAB]: CAYLUSMC,
+  [EARTH_TAB]: EARTH,
   [MTG_TAB]: MTG,
   [ZARGOS_TAB]: ZARGOS,
 };
@@ -275,6 +281,9 @@ function offeredGameNames(): string[] {
   if (agincourtAvailable()) names.push(AGINCOURT_TAB);
   if (theChallengeAvailable()) names.push(THE_CHALLENGE_TAB);
   if (villageAvailable()) names.push(VILLAGE_TAB);
+  if (caylusAvailable()) names.push(CAYLUS_TAB);
+  if (caylusMcAvailable()) names.push(CAYLUSMC_TAB);
+  if (earthAvailable()) names.push(EARTH_TAB);
   if (mtgAvailable()) names.push(MTG_TAB);
   if (zargosAvailable()) names.push(ZARGOS_TAB);
   return names.sort((a, b) => a.localeCompare(b));
@@ -288,7 +297,17 @@ function gameLocked(name: string): boolean {
 }
 
 function tabLabel(name: string): string {
-  return (gameLocked(name) ? LOCKED_MARK : "") + gameLabel(name) + (botGames.has(name) ? BOT_MARK : "");
+  return (gameLocked(name) ? LOCKED_MARK : "") + gameLabel(name) + (botGames.has(name) ? BOT_MARK : "")
+    + (touchGames.has(name) ? TOUCH_MARK : "");
+}
+
+// the refereed games whose page is also built for touch screens (tablet, phone)
+const TOUCH_MARK = " 📱";
+const TOUCH_TITLE = "Jouable sur tablette ou téléphone (interface tactile)";
+const touchGames = new Set<string>([VILLAGE_TAB, CAYLUS_TAB, CAYLUSMC_TAB, EARTH_TAB]);
+
+function tabTitle(name: string): string {
+  return [botGames.has(name) ? BOT_TITLE : "", touchGames.has(name) ? TOUCH_TITLE : ""].filter(Boolean).join(" — ");
 }
 
 // the refereed games whose service offers players of the computer (bot_levels in its
@@ -296,7 +315,7 @@ function tabLabel(name: string): string {
 const BOT_MARK = " 🤖";
 const BOT_TITLE = "On peut y jouer contre l'ordinateur";
 // These bundled modules support bots even before their catalog requests finish.
-const botGames = new Set<string>([SHERLOCK_TAB, THE_CHALLENGE_TAB, VILLAGE_TAB]);
+const botGames = new Set<string>([SHERLOCK_TAB, THE_CHALLENGE_TAB, VILLAGE_TAB, EARTH_TAB]);
 
 function loadBotGames(onChange: () => void): void {
   for (const [tab, service] of Object.entries(REFEREED_SERVICES)) {
@@ -326,6 +345,9 @@ function gameLabel(name: string): string {
   if (name === BLUE_AND_GRAY_TAB) return BLUE_AND_GRAY_LABEL;
   if (name === AGINCOURT_TAB) return AGINCOURT_LABEL;
   if (name === VILLAGE_TAB) return VILLAGE_LABEL;
+  if (name === CAYLUS_TAB) return CAYLUS_LABEL;
+  if (name === CAYLUSMC_TAB) return CAYLUSMC_LABEL;
+  if (name === EARTH_TAB) return EARTH_LABEL;
   if (name === MTG_TAB) return MTG_LABEL;
   if (name === ZARGOS_TAB) return ZARGOS_LABEL;
   const game = gameInfo[name];
@@ -409,6 +431,9 @@ const REFEREED_LISTS: Record<string, () => readonly { code: string }[]> = {
   [BLUE_AND_GRAY_TAB]: blueAndGrayGames,
   [AGINCOURT_TAB]: agincourtGames,
   [VILLAGE_TAB]: villageGames,
+  [CAYLUS_TAB]: caylusGames,
+  [CAYLUSMC_TAB]: caylusMcGames,
+  [EARTH_TAB]: earthGames,
   [MTG_TAB]: mtgGames,
   [ZARGOS_TAB]: zargosGames,
 };
@@ -1101,7 +1126,7 @@ function renderAll(): void {
     btn.className = "tab-button" + (index === activeIndex ? " active" : "");
     // the name stays the identifier sent to Chabanas: only the label changes
     btn.textContent = tabLabel(name);
-    if (botGames.has(name)) btn.title = BOT_TITLE;
+    btn.title = tabTitle(name);
     btn.onclick = () => switchTab(btn, index, name);
     tabsContainer.appendChild(btn);
 
@@ -1132,6 +1157,9 @@ function renderAll(): void {
         : name === STAR_FLEET_TAB ? renderStarFleetTab
         : name === SUPER_SLAPSHOT_TAB ? renderSuperSlapshotTab
         : name === VILLAGE_TAB ? renderVillageTab
+        : name === CAYLUS_TAB ? renderCaylusTab
+        : name === CAYLUSMC_TAB ? renderCaylusMcTab
+        : name === EARTH_TAB ? renderEarthTab
         : name === MTG_TAB ? renderMtgTab
         : name === WAR_OF_THE_RING_TAB ? renderWarOfTheRingTab
         : name === WATERLOO_TAB ? renderWaterlooTab : renderZargosTab;
@@ -1359,6 +1387,9 @@ function main(): void {
   startAgincourtLobby(refereedChanged);
   startTheChallengeLobby(refereedChanged);
   startVillageLobby(refereedChanged);
+  startCaylusLobby(refereedChanged);
+  startCaylusMcLobby(refereedChanged);
+  startEarthLobby(refereedChanged);
   startMtgLobby(refereedChanged);
   startZargosLobby(refereedChanged);
   loadBotGames(renderAll);

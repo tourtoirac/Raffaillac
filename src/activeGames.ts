@@ -39,6 +39,9 @@ import { ALAMO_LABEL, ALAMO_TAB, alamoGames, alamoMatches, startAlamoLobby } fro
 import { THE_CHALLENGE_LABEL, THE_CHALLENGE_TAB, theChallengeGames, theChallengeMatches, startTheChallengeLobby } from "./theChallengeLobby";
 import { MTG_LABEL, MTG_TAB, mtgGames, mtgMatches, startMtgLobby } from "./mtgLobby";
 import { VILLAGE_LABEL, VILLAGE_TAB, startVillageLobby, villageGames, villageMatches } from "./villageLobby";
+import { CAYLUS_LABEL, CAYLUS_TAB, caylusGames, caylusMatches, startCaylusLobby } from "./caylusLobby";
+import { CAYLUSMC_LABEL, CAYLUSMC_TAB, caylusMcGames, caylusMcMatches, startCaylusMcLobby } from "./caylusmcLobby";
+import { EARTH_LABEL, EARTH_TAB, earthGames, earthMatches, startEarthLobby } from "./earthLobby";
 import { ZARGOS_LABEL, ZARGOS_TAB, startZargosLobby, zargosGames, zargosMatches } from "./zargosLobby";
 import { STAR_FLEET_LABEL, STAR_FLEET_TAB, starFleetGames, starFleetMatches, startStarFleetLobby } from "./starFleetLobby";
 import { SHERLOCK_LABEL, SHERLOCK_TAB, sherlockGames, sherlockMatches, startSherlockLobby } from "./sherlockLobby";
@@ -220,6 +223,36 @@ function rows(): Row[] {
       started: game.status !== "waiting",
     });
   }
+  for (const game of caylusGames()) {
+    if (!caylusMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: CAYLUS_TAB,
+      gameLabel: CAYLUS_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
+  for (const game of caylusMcGames()) {
+    if (!caylusMcMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: CAYLUSMC_TAB,
+      gameLabel: CAYLUSMC_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
+  for (const game of earthGames()) {
+    if (!earthMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: EARTH_TAB,
+      gameLabel: EARTH_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
   for (const game of mtgGames()) {
     if (!mtgMatches(game, searchQuery)) continue;
     all.push({
@@ -362,5 +395,8 @@ startSherlockLobby(refereedChanged);
 startStarFleetLobby(refereedChanged);
 startTheChallengeLobby(refereedChanged);
 startVillageLobby(refereedChanged);
+startCaylusLobby(refereedChanged);
+startCaylusMcLobby(refereedChanged);
+startEarthLobby(refereedChanged);
 startMtgLobby(refereedChanged);
 startZargosLobby(refereedChanged);
