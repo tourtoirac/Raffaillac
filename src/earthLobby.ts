@@ -1,4 +1,4 @@
-// Earth base-game lobby: private access, shared seats, and standard/beginner modes.
+// Earth lobby: private access, shared seats, base game and Abundance modes.
 
 import {
   type Field,
@@ -53,6 +53,7 @@ interface Catalog {
   colors: { key: string; name: string }[];
   versions: { key: string; name: string }[];
   default_version?: string;
+  extensions?: { key: string; name: string; available: boolean }[];
 }
 
 let games: EarthGame[] = [];
@@ -79,11 +80,16 @@ export function earthMatches(game: EarthGame, query: string): boolean {
 // Connection to the earth module of Hautefort
 // -------------------------------------------------
 
+async function fetchCatalog(): Promise<Catalog> {
+  const response = await fetch(new URL("api/catalog", EARTH), { cache: "no-store" });
+  if (!response.ok) throw new Error(`Erreur ${response.status}`);
+  return response.json() as Promise<Catalog>;
+}
+
 export function startEarthLobby(onChange: () => void): void {
   rerender = onChange;
   const loadCatalog = (): void => {
-    void fetch(new URL("api/catalog", EARTH))
-      .then((r) => (r.ok ? (r.json() as Promise<Catalog>) : null))
+    void fetchCatalog()
       .then((c) => {
         catalog = c;
         rerender();
@@ -132,22 +138,28 @@ function enterGame(grant: SeatGrant): void {
   enterServiceGame(EARTH, SEATS_KEY, grant);
 }
 
-function openCreateModal(): void {
-  const c = catalog;
-  if (!c) {
+async function openCreateModal(): Promise<void> {
+  let c: Catalog;
+  try {
+    // A lobby left open across a server update must use its current options.
+    c = await fetchCatalog();
+    catalog = c;
+  } catch {
     window.alert("Hautefort ne répond pas : impossible de créer une partie.");
     return;
   }
   let watchers: HTMLInputElement | null = null;
+  let abundance: HTMLInputElement | null = null;
+  const colorField = selectField("color", "Couleur", c.colors.map((x) => ({ value: x.key, label: x.name })), c.colors[0]?.key);
+  const versionField = selectField("version", "Version", c.versions.map((x) => ({ value: x.key, label: x.name })), c.default_version ?? "standard");
   openModal(
     "Créer une partie — Earth",
     [
       textField("nickname", "Nickname (obligatoire)", "Votre pseudo"),
       textField("key", "Clé d'utilisateur (Optionnel)", "Clé de vérification"),
       textField("access_key", "Clé d'accès au jeu (optionnel)", "Clé d'accès au jeu"),
-      selectField("color", "Couleur", c.colors.map((x) => ({ value: x.key, label: x.name })), c.colors[0]?.key),
-      selectField("version", "Version", c.versions.map((x) => ({ value: x.key, label: x.name })),
-        c.default_version ?? "standard"),
+      colorField,
+      versionField,
     ],
     "Créer",
     async (v) => {
@@ -159,10 +171,44 @@ function openCreateModal(): void {
           color: v.color,
           version: v.version,
           allows_watchers: watchers?.checked ?? true,
+          abundance: abundance?.checked ?? false,
         }),
       );
     },
     (form) => {
+      const extension = c.extensions?.find((option) => option.key === "abundance");
+      const group = document.createElement("fieldset");
+      const legend = document.createElement("legend");
+      legend.textContent = "Extension";
+      const row = document.createElement("div");
+      row.className = "checkbox-row";
+      abundance = document.createElement("input");
+      abundance.type = "checkbox";
+      abundance.id = "earth-abundance";
+      abundance.checked = false;
+      abundance.disabled = !extension?.available;
+      const syncExtension = (): void => {
+        const colors = colorField.input as HTMLSelectElement;
+        for (const [index, option] of [...colors.options].entries()) option.disabled = index >= 5 && !abundance?.checked;
+        if (colors.selectedOptions[0]?.disabled) colors.value = c.colors[0]?.key ?? "red";
+        const versions = versionField.input as HTMLSelectElement;
+        for (const option of versions.options) if (option.value === "advanced") option.disabled = !abundance?.checked;
+        if (versions.selectedOptions[0]?.disabled) versions.value = "standard";
+      };
+      abundance.addEventListener("change", syncExtension); syncExtension();
+      const label = document.createElement("label");
+      label.htmlFor = abundance.id;
+      label.textContent = "Abondance";
+      row.append(abundance, label); group.append(legend, row);
+      if (!extension?.available) {
+        row.title = "Abondance n’est pas encore disponible.";
+        const info = document.createElement("p");
+        info.id = "earth-abundance-info";
+        info.textContent = row.title;
+        abundance.setAttribute("aria-describedby", info.id);
+        group.append(info);
+      }
+      form.append(group);
       watchers = watchersCheckbox(form, "earth-allow-watchers");
     },
   );

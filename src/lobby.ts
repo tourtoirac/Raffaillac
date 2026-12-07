@@ -51,6 +51,7 @@ import { THE_CHALLENGE, THE_CHALLENGE_LABEL, THE_CHALLENGE_TAB, renderTheChallen
 import { MTG, MTG_LABEL, MTG_TAB, mtgAvailable, mtgGames, renderMtgTab, startMtgLobby } from "./mtgLobby";
 import { VILLAGE, VILLAGE_LABEL, VILLAGE_TAB, renderVillageTab, startVillageLobby, villageAvailable, villageGames } from "./villageLobby";
 import { CAYLUS, CAYLUS_LABEL, CAYLUS_TAB, caylusAvailable, caylusGames, renderCaylusTab, startCaylusLobby } from "./caylusLobby";
+import { VILLAINOUS, VILLAINOUS_LABEL, VILLAINOUS_TAB, villainousAvailable, villainousGames, renderVillainousTab, startVillainousLobby } from "./villainousLobby";
 import { EARTH, EARTH_LABEL, EARTH_TAB, earthAvailable, earthGames, renderEarthTab, startEarthLobby } from "./earthLobby";
 import { CAYLUSMC, CAYLUSMC_LABEL, CAYLUSMC_TAB, caylusMcAvailable, caylusMcGames, renderCaylusMcTab, startCaylusMcLobby } from "./caylusmcLobby";
 import { ZARGOS, ZARGOS_LABEL, ZARGOS_TAB, renderZargosTab, startZargosLobby, zargosAvailable, zargosGames } from "./zargosLobby";
@@ -87,6 +88,13 @@ import { invalidComponentMessage, serverFullMessage } from "./serverErrors";
 import { Pager, emptyListMessage, highlightedCode, highlightedFirst, isHighlighted, matchesSearch } from "./sessionList";
 import { getSocket } from "./ws/wsClient";
 import type { SocketStateMessage } from "./ws/wsClient";
+
+// Re-entering the lobby ends the temporary Villainous confirmation preference, including from the back/forward cache.
+function resetVillainousEndTurnPreference(): void {
+  sessionStorage.removeItem("villainous_skip_end_turn_confirmation");
+}
+resetVillainousEndTurnPreference();
+window.addEventListener("pageshow", resetVillainousEndTurnPreference);
 import { handleMaintenanceMessage, setMaintenanceContext } from "./maintenance";
 
 // the notice of a maintenance speaks of the games, not of one game
@@ -203,7 +211,7 @@ const TYPE_GROUPS: { label: string | null; types: GameType[] }[] = [
   { label: null, types: ["Prototype"] },
   { label: "Privés", types: PRIVATE_TYPES },
 ];
-const REFEREED_GAMES = [THE_CHALLENGE_TAB, AGINCOURT_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, CAYLUS_TAB, CAYLUSMC_TAB, EARTH_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, MTG_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, VILLAGE_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
+const REFEREED_GAMES = [VILLAINOUS_TAB, THE_CHALLENGE_TAB, AGINCOURT_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, CAYLUS_TAB, CAYLUSMC_TAB, EARTH_TAB, JUDGE_DREDD_TAB, MONSTER_DERBY_TAB, MTG_TAB, SHERLOCK_TAB, STAR_FLEET_TAB, SUPER_SLAPSHOT_TAB, VILLAGE_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB, ZARGOS_TAB];
 // the family of each refereed game (Chabanas does not know them)
 const REFEREED_WARGAMES = [AGINCOURT_TAB, AIR_FORCE_TAB, ALAMO_TAB, BLUE_AND_GRAY_TAB, STAR_FLEET_TAB, WAR_OF_THE_RING_TAB, WATERLOO_TAB];
 // the Hautefort module of each refereed game: it checks the key of a prototype
@@ -223,6 +231,7 @@ const REFEREED_SERVICES: Record<string, URL> = {
   [VILLAGE_TAB]: VILLAGE,
   [CAYLUS_TAB]: CAYLUS,
   [CAYLUSMC_TAB]: CAYLUSMC,
+  [VILLAINOUS_TAB]: VILLAINOUS,
   [EARTH_TAB]: EARTH,
   [MTG_TAB]: MTG,
   [ZARGOS_TAB]: ZARGOS,
@@ -284,6 +293,7 @@ function offeredGameNames(): string[] {
   if (caylusAvailable()) names.push(CAYLUS_TAB);
   if (caylusMcAvailable()) names.push(CAYLUSMC_TAB);
   if (earthAvailable()) names.push(EARTH_TAB);
+  if (villainousAvailable()) names.push(VILLAINOUS_TAB);
   if (mtgAvailable()) names.push(MTG_TAB);
   if (zargosAvailable()) names.push(ZARGOS_TAB);
   return names.sort((a, b) => a.localeCompare(b));
@@ -304,7 +314,7 @@ function tabLabel(name: string): string {
 // the refereed games whose page is also built for touch screens (tablet, phone)
 const TOUCH_MARK = " 📱";
 const TOUCH_TITLE = "Jouable sur tablette ou téléphone (interface tactile)";
-const touchGames = new Set<string>([VILLAGE_TAB, CAYLUS_TAB, CAYLUSMC_TAB, EARTH_TAB]);
+const touchGames = new Set<string>([VILLAINOUS_TAB, VILLAGE_TAB, CAYLUS_TAB, CAYLUSMC_TAB, EARTH_TAB]);
 
 function tabTitle(name: string): string {
   return [botGames.has(name) ? BOT_TITLE : "", touchGames.has(name) ? TOUCH_TITLE : ""].filter(Boolean).join(" — ");
@@ -348,6 +358,7 @@ function gameLabel(name: string): string {
   if (name === CAYLUS_TAB) return CAYLUS_LABEL;
   if (name === CAYLUSMC_TAB) return CAYLUSMC_LABEL;
   if (name === EARTH_TAB) return EARTH_LABEL;
+  if (name === VILLAINOUS_TAB) return VILLAINOUS_LABEL;
   if (name === MTG_TAB) return MTG_LABEL;
   if (name === ZARGOS_TAB) return ZARGOS_LABEL;
   const game = gameInfo[name];
@@ -434,6 +445,7 @@ const REFEREED_LISTS: Record<string, () => readonly { code: string }[]> = {
   [CAYLUS_TAB]: caylusGames,
   [CAYLUSMC_TAB]: caylusMcGames,
   [EARTH_TAB]: earthGames,
+  [VILLAINOUS_TAB]: villainousGames,
   [MTG_TAB]: mtgGames,
   [ZARGOS_TAB]: zargosGames,
 };
@@ -1159,6 +1171,7 @@ function renderAll(): void {
         : name === VILLAGE_TAB ? renderVillageTab
         : name === CAYLUS_TAB ? renderCaylusTab
         : name === CAYLUSMC_TAB ? renderCaylusMcTab
+        : name === VILLAINOUS_TAB ? renderVillainousTab
         : name === EARTH_TAB ? renderEarthTab
         : name === MTG_TAB ? renderMtgTab
         : name === WAR_OF_THE_RING_TAB ? renderWarOfTheRingTab
@@ -1390,6 +1403,7 @@ function main(): void {
   startCaylusLobby(refereedChanged);
   startCaylusMcLobby(refereedChanged);
   startEarthLobby(refereedChanged);
+  startVillainousLobby(refereedChanged);
   startMtgLobby(refereedChanged);
   startZargosLobby(refereedChanged);
   loadBotGames(renderAll);

@@ -41,6 +41,7 @@ import { MTG_LABEL, MTG_TAB, mtgGames, mtgMatches, startMtgLobby } from "./mtgLo
 import { VILLAGE_LABEL, VILLAGE_TAB, startVillageLobby, villageGames, villageMatches } from "./villageLobby";
 import { CAYLUS_LABEL, CAYLUS_TAB, caylusGames, caylusMatches, startCaylusLobby } from "./caylusLobby";
 import { CAYLUSMC_LABEL, CAYLUSMC_TAB, caylusMcGames, caylusMcMatches, startCaylusMcLobby } from "./caylusmcLobby";
+import { VILLAINOUS_LABEL, VILLAINOUS_TAB, villainousGames, villainousMatches, startVillainousLobby } from "./villainousLobby";
 import { EARTH_LABEL, EARTH_TAB, earthGames, earthMatches, startEarthLobby } from "./earthLobby";
 import { ZARGOS_LABEL, ZARGOS_TAB, startZargosLobby, zargosGames, zargosMatches } from "./zargosLobby";
 import { STAR_FLEET_LABEL, STAR_FLEET_TAB, starFleetGames, starFleetMatches, startStarFleetLobby } from "./starFleetLobby";
@@ -253,6 +254,16 @@ function rows(): Row[] {
       started: game.status !== "waiting",
     });
   }
+  for (const game of villainousGames()) {
+    if (!villainousMatches(game, searchQuery)) continue;
+    all.push({
+      gameName: VILLAINOUS_TAB,
+      gameLabel: VILLAINOUS_LABEL,
+      code: game.code,
+      players: game.players.map((p) => ({ nickname: p.nickname, owner: p.owner, connected: p.connected })),
+      started: game.status !== "waiting",
+    });
+  }
   for (const game of mtgGames()) {
     if (!mtgMatches(game, searchQuery)) continue;
     all.push({
@@ -398,5 +409,6 @@ startVillageLobby(refereedChanged);
 startCaylusLobby(refereedChanged);
 startCaylusMcLobby(refereedChanged);
 startEarthLobby(refereedChanged);
+startVillainousLobby(refereedChanged);
 startMtgLobby(refereedChanged);
 startZargosLobby(refereedChanged);

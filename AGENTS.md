@@ -233,13 +233,23 @@ Branché dans `lobby.ts` (`REFEREED_GAMES`) et `activeGames.ts`.
 
 ### Onglet Earth
 
-`src/earthLobby.ts` : onglet `earth_refereed`, module `hautefort/earth/`, Boardgame privé
-(migration Hautefort `0038`). Modes Standard et Découverte, couleur choisie dans le lobby ;
-2 à 5 sièges, bots simples ajoutés par le créateur sur la page de jeu. Branché dans
-`lobby.ts` (services, listes, rendu, connexion, icônes bot et tactile) et `activeGames.ts`.
+Le catalogue est relu sans cache à chaque ouverture de « Create », pour prendre
+en compte les options activées sur Hautefort même si le lobby est resté ouvert.
+
+`src/earthLobby.ts` : onglet `earth_refereed`, module privé `hautefort/earth/`
+(migration Hautefort `0038`). Base : Standard/Découverte, 2–5 sièges. Abondance :
+2–6 sièges, Standard/Découverte/Avancé, ordinateurs compris. Le créateur ajoute
+les bots sur la page du jeu. Branché dans `lobby.ts` et `activeGames.ts`.
 Le catalogue est redemandé après reconnexion si le chargement initial a échoué.
-En production, l’onglet apparaît sous « Privés → Boardgame » avec une autorisation Earth ;
-en développement, les autorisations locales ouvrent les modules privés.
+La création garde « Extension / Abondance » décochée par défaut ; disponibilité
+pilotée par `catalog.extensions`. Le POST envoie un booléen strict `abundance`,
+sauvegardé par Hautefort dès l’attente. Le sixième siège rose et Avancé sont
+activés uniquement si la case est cochée ; la décocher rétablit une valeur
+valide si nécessaire. Hautefort contrôle aussi ces contraintes. Le lobby
+identifie les parties Abondance dans leur `version_name`.
+L’onglet reste sous « Privés → Boardgame », avec une autorisation Earth en
+production ; les autorisations locales ouvrent les modules privés en développement.
+
 
 ### Onglet Sherlock Holmes
 
@@ -807,3 +817,23 @@ rules are deferred. Documents come from the module, as for Super Slapshot.
 The tab stays visible while the service is unreachable, with an unavailable
 message and creation disabled; an explicit administrator `active: false` still
 hides it. The catalog is fetched again on reconnection if startup failed.
+
+
+### Carte du code Villainous
+
+`src/villainousLobby.ts` : module Hautefort `villainous`, clé d’onglet
+`villainous_refereed`, famille Boardgame privée pour essais. Création et adhésion
+proposent « Choix aléatoire » par défaut (`color="random"`, résolu par le serveur)
+puis « Aléatoire personnages en FR » (`color="random_fr"`, filtré côté serveur),
+ou un personnage libre (champ de siège `color`). Le suffixe FR/EN vient de
+`colors[].language` dans le catalogue, sans modifier le nom du personnage.
+Personnages FR : Crochet, Jafar, Maléfique, Prince Jean, Ursula, Reine de cœur,
+Méchante Reine et Dr. Facilier, puis Hadès, Scar, Yzma, Ratigan, Cruella, Gothel,
+Pat Hibulaire, Gaston, Madame de Tremaine et Seigneur des Ténèbres : dix-huit
+personnages FR, deux à huit sièges, bots choisis dans la page de jeu.
+Sièges dans `villainous_seats`, lus par `Hautefort/front/villainous/src/api.ts`.
+Branché aux registres privé/prototype/documents de `lobby.ts`, à `touchGames`
+et aux parties en cours (`activeGames.ts`). Les cartes et plateaux générés sont
+servis sous `/Games/Villainous/resources/`. Les règles et décisions restent
+dans Hautefort et `OBG/Games/Villainous-decisions.md` ; aucun `game_json` ni
+message de la table générique n’est ajouté.
