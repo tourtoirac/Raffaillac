@@ -314,7 +314,7 @@ function tabLabel(name: string): string {
 // the refereed games whose page is also built for touch screens (tablet, phone)
 const TOUCH_MARK = " 📱";
 const TOUCH_TITLE = "Jouable sur tablette ou téléphone (interface tactile)";
-const touchGames = new Set<string>([VILLAINOUS_TAB, VILLAGE_TAB, CAYLUS_TAB, CAYLUSMC_TAB, EARTH_TAB]);
+const touchGames = new Set<string>([SHERLOCK_TAB, VILLAINOUS_TAB, VILLAGE_TAB, CAYLUS_TAB, CAYLUSMC_TAB, EARTH_TAB]);
 
 function tabTitle(name: string): string {
   return [botGames.has(name) ? BOT_TITLE : "", touchGames.has(name) ? TOUCH_TITLE : ""].filter(Boolean).join(" — ");

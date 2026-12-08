@@ -257,7 +257,7 @@ production ; les autorisations locales ouvrent les modules privés en développe
 « Arbitrés », module `hautefort/sherlock/` (créé le 02/11/2026). À la création : le nombre de
 manches (1 à 10, 6 par défaut) ; 3 à 8 joueurs, couleur donnée par le module. La version table
 (`SherlockHolmes` dans Chabanas) sera supprimée quand le module passera en production. Branché dans
-`lobby.ts` (`REFEREED_GAMES`) et `activeGames.ts`.
+`lobby.ts` (`REFEREED_GAMES` et `touchGames`, icône 📱 pour la version tactile) et `activeGames.ts`.
 
 ### Onglet The Alamo
 
