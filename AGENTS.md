@@ -824,8 +824,8 @@ hides it. The catalog is fetched again on reconnection if startup failed.
 `src/villainousLobby.ts` : module Hautefort `villainous`, clé d’onglet
 `villainous_refereed`, famille Boardgame privée pour essais. Création et adhésion
 proposent « Choix aléatoire » par défaut (`color="random"`, résolu par le serveur)
-puis « Aléatoire personnages en FR » (`color="random_fr"`, filtré côté serveur),
-ou un personnage libre (champ de siège `color`). Le suffixe FR/EN vient de
+puis « Aléatoire personnages officiels » (`color="random_official"`, non `custom`,
+filtré côté serveur), puis les personnages libres triés par nom (champ de siège `color`). Le suffixe FR/EN vient de
 `colors[].language` dans le catalogue, sans modifier le nom du personnage.
 Personnages FR : Crochet, Jafar, Maléfique, Prince Jean, Ursula, Reine de cœur,
 Méchante Reine et Dr. Facilier, puis Hadès, Scar, Yzma, Ratigan, Cruella, Gothel,

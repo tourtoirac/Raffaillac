@@ -49,7 +49,7 @@ export interface VillainousGame {
 }
 
 interface Catalog {
-  colors: { key: string; name: string; language: "fr" | "en" }[];
+  colors: { key: string; name: string; language: "fr" | "en"; custom?: boolean }[];
 }
 
 let games: VillainousGame[] = [];
@@ -134,6 +134,26 @@ function enterGame(grant: SeatGrant): void {
   enterServiceGame(VILLAINOUS, SEATS_KEY, grant);
 }
 
+// Random draws first, then every villain sorted by name (French collation).
+const RANDOM_OPTIONS = [
+  { value: "random", label: "Choix aléatoire" },
+  { value: "random_official", label: "Aléatoire personnages officiels" },
+];
+
+// Custom (fan-made) characters show their name in parentheses.
+function villainLabel(x: Catalog["colors"][number]): string {
+  return `${x.custom ? `(${x.name})` : x.name} ${x.language.toUpperCase()}`;
+}
+
+function sortedVillainOptions(keys: string[]): { value: string; label: string }[] {
+  const byKey = new Map((catalog?.colors ?? []).map((x) => [x.key, x]));
+  // Sorted by name, so the parentheses do not move custom characters to the top.
+  return keys
+    .map((k) => ({ value: k, label: byKey.get(k) ? villainLabel(byKey.get(k)!) : k, name: byKey.get(k)?.name ?? k }))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr", { sensitivity: "base" }))
+    .map(({ value, label }) => ({ value, label }));
+}
+
 async function openCreateModal(): Promise<void> {
   let c: Catalog;
   try {
@@ -146,9 +166,8 @@ async function openCreateModal(): Promise<void> {
   }
   let watchers: HTMLInputElement | null = null;
   const colorField = selectField("color", "Personnage", [
-    { value: "random", label: "Choix aléatoire" },
-    { value: "random_fr", label: "Aléatoire personnages en FR" },
-    ...c.colors.map((x) => ({ value: x.key, label: `${x.name} ${x.language.toUpperCase()}` })),
+    ...RANDOM_OPTIONS,
+    ...sortedVillainOptions(c.colors.map((x) => x.key)),
   ], "random");
   openModal(
     "Créer une partie — Villainous",
@@ -183,11 +202,9 @@ function openJoinModal(game: VillainousGame, role: "player" | "watcher", nicknam
   if (game.has_access_key) fields.push(textField("access_key", "Clé d'accès au jeu", "Clé d'accès au jeu"));
   // A new player chooses an available villain.
   if (role === "player" && !comingBack && game.open_colors.length) {
-    const names = new Map((catalog?.colors ?? []).map((x) => [x.key, `${x.name} ${x.language.toUpperCase()}`]));
     fields.push(selectField("color", "Personnage", [
-      { value: "random", label: "Choix aléatoire" },
-      { value: "random_fr", label: "Aléatoire personnages en FR" },
-      ...game.open_colors.map((k) => ({ value: k, label: names.get(k) ?? k })),
+      ...RANDOM_OPTIONS,
+      ...sortedVillainOptions(game.open_colors),
     ], "random"));
   }
   const title = comingBack ? `Reprendre la place de ${nickname}` : role === "watcher" ? "Regarder la partie" : "Rejoindre la partie";
